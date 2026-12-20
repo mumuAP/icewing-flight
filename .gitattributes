@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.jpg binary
+vendor/makefun-game.ts -text
+game/vendor/three.min.js -text
