@@ -20,7 +20,13 @@ export const routes = [
   ['Cape Vesper', 2, 3950, 230, 188, 420],
   ['Last Ember', 3, 4320, -208, 96, 365],
   ['Drift Depot', 4, 4620, 210, 275, 390],
-  ['Needle Inlet', 5, 3820, -242, 110, 245]
+  ['Needle Inlet', 5, 3820, -242, 110, 245],
+  ['Polar Ward', 0, 4140, 285, 178, 338],
+  ['North Relay', 1, 2580, -292, 149, 302],
+  ['Kite Head', 2, 3520, -307, 214, 328],
+  ['Solstice Camp', 3, 4880, 298, 134, 370],
+  ['Blue Kettle', 4, 4430, -178, 293, 377],
+  ['Seal Rock', 5, 3030, 314, 105, 237]
 ].map(([name,type,start,x,kg,length],id) => ({
   name,type,start,x,kg,length,id,
   mark: 850 + (id%3)*90,

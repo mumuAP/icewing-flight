@@ -1,5 +1,10 @@
 export const canvas = document.querySelector('#panel')
-export const c = canvas.getContext('2d')
+export let c = canvas.getContext('2d')
+export function drawSurface(surface,draw) {
+  const hud=c
+  c=surface.getContext('2d')
+  try { draw() } finally { c=hud }
+}
 export const white = '#f1fbff'
 export const cyan = '#64fbe6'
 export const amber = '#ffb450'

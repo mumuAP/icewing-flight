@@ -4,12 +4,13 @@ import {launch} from '../game/src/physics/flight-state.js'
 import {choose} from '../game/src/decisions/icing-dilemma.js'
 import {engine} from '../game/src/physics/deice-bleed-air-fuel.js'
 import {polar} from '../game/src/physics/asymmetric-ice-stall.js'
-import {contact} from '../game/src/physics/ice-strip-rollout.js'
 import {routes} from '../game/src/hangar/sorties.js'
 import {fleet,fronts} from '../game/src/hangar/airframes.js'
 import {kits} from '../game/src/hangar/anti-ice-refits.js'
+import {payload} from '../game/src/decisions/payload-window.js'
 
 globalThis.THREE = THREE
+const {contact} = await import('../game/src/physics/ice-strip-rollout.js')
 const {tick} = await import('../game/src/physics/tick.js')
 const selection = {plane:0,weather:0,route:0,slots:[0,2,3]}
 const stick = {yaw:0,pitch:0,roll:0,power:0,brake:false,action:true}
@@ -103,6 +104,55 @@ function run(config,decision=1) {
 testGear()
 testIce()
 testResponses()
+function compareForecast() {
+  const config={...selection,weather:1,slots:[0,2,3,10]}
+  const hot=launch(config)
+  const cold=launch(config)
+  for(let i=0;i<1200;i++) {
+    tick(hot,stick,dt)
+    tick(cold,stick,dt)
+  }
+  choose(hot,1)
+  while(!hot.alternative && !hot.finished) {
+    tick(hot,stick,dt)
+    tick(cold,stick,dt)
+    assert.equal(hot.shadowFlight.airspeed,cold.airspeed)
+    assert.deepEqual(hot.shadowFlight.iceMm,cold.iceMm)
+  }
+  assert.ok(cold.separated>.02)
+  assert.equal(cold.firstWing,'left')
+  assert.match(hot.alternative,/left wing stall at \+14 s/)
+  assert.ok(hot.parcel.y<hot.pos.y)
+  while(!hot.finished) tick(hot,stick,dt)
+  assert.equal(hot.grade,'S · Gold')
+}
+compareForecast()
+function testFieldKits() {
+  const build=slots=>launch({...selection,route:13,slots})
+  const base=build([])
+  const recovery=build([12])
+  const balance=build([13])
+  const link=build([14])
+  const seals=build([15])
+  for(const s of [base,recovery,balance,link,seals]){
+    s.pos.set(0,99,s.job.mark+165)
+    s.flaps=2
+    s.rho=1.28
+    s.moisture=1.2
+    s.wind.x=6
+    engine(s,1)
+    payload(s,stick,dt)
+  }
+  assert.ok(balance.iceMm.left-balance.iceMm.right<base.iceMm.left-base.iceMm.right)
+  assert.equal(base.link,0)
+  assert.ok(link.link>0)
+  assert.ok(polar(seals,.05).lift>polar(base,.05).lift)
+  base.heat=recovery.heat=true
+  engine(base,1)
+  engine(recovery,1)
+  assert.ok(recovery.flow<base.flow)
+}
+testFieldKits()
 for (const [id] of kits.entries()) {
   const s = launch({...selection,slots:[id]})
   assert.equal(s.load,s.job.kg+kits[id][1])
@@ -121,7 +171,9 @@ for (const [route] of routes.entries()) {
     }
   }
 }
-console.log('192 guided flights with the same heat schedule',Object.fromEntries(outcomes))
+assert.equal(routes.length*fleet.length*fronts.length,288)
+assert.equal(kits.length,16)
+console.log('288 guided flights with the same heat schedule',Object.fromEntries(outcomes))
 for (const choice of [0,2]) {
   const s = run(selection,choice)
   console.log(s.choice,s.failure||s.grade,s.contact.offset.toFixed(1),s.contact.long.toFixed(1))

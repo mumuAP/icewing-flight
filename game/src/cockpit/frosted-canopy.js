@@ -1,45 +1,50 @@
-import {c,stroke} from './instruments.js'
+import {c} from './instruments.js'
 import {dice,clamp} from '../math.js'
 
-// A persistent crystal field. The blower clears an ellipse around the sightline.
-const frost = document.createElement('canvas')
-frost.width = 1280
-frost.height = 520
-const g = frost.getContext('2d')
-const rng = dice(8621)
-for (let i=0;i<14500;i++) {
-  const x = rng()*1280
-  const y = rng()*520
-  const edge = Math.hypot((x-640)/620,(y-296)/296)
-  if (edge<.61+rng()*.46) continue
-  g.save()
-  g.translate(x,y)
-  g.rotate(rng()*6.28)
-  g.strokeStyle = 'rgba(219,247,255,'+(rng()*.55)+')'
-  g.lineWidth = .6+rng()*1.6
-  const r = rng()**3*24+1
-  g.beginPath()
-  for (let j=0;j<6;j++) {
-    g.rotate(Math.PI/3)
-    g.moveTo(0,0)
-    g.lineTo(r,0)
-    g.moveTo(r*.76,r*.27)
-    g.lineTo(r*.48,0)
-    g.lineTo(r*.76,-r*.27)
+const frost=document.createElement('canvas')
+frost.width=1280
+frost.height=560
+const g=frost.getContext('2d'),rng=dice(631)
+function dendrite(x,y,a,length,depth) {
+  const dx=Math.cos(a)*length,dy=Math.sin(a)*length
+  g.moveTo(x,y)
+  g.lineTo(x+dx,y+dy)
+  if(depth===0) return
+  for(let i=1;i<=5;i++) {
+    const t=i*.16
+    const offset=.7+.21*rng()
+    for(const sign of [-1,1]) dendrite(x+dx*t,y+dy*t,a+sign*offset,length*(.4-.28*t),depth-1)
   }
+}
+for(let i=0;i<5300;i++) {
+  const angle=rng()*Math.PI*2
+  const r=.69+.55*Math.sqrt(rng())
+  const x=640+602*r*Math.cos(angle),y=295+282*r*Math.sin(angle)
+  const size=rng()**4*35+1
+  g.beginPath()
+  g.strokeStyle='rgba(210,240,255,'+(.04+.33*rng())+')'
+  g.lineWidth=.4+rng()
+  dendrite(x,y,angle+2.5+rng(),size,size>14?2:1)
   g.stroke()
-  g.restore()
 }
 export function canopy(s) {
-  const ice = clamp(s.iceMm.glass/9)*.83
   c.save()
-  c.globalAlpha = ice
-  const fog = c.createRadialGradient(640,300,120,640,300,660)
-  fog.addColorStop(0,'#cbeaff00')
-  fog.addColorStop(.54,'#afeaff22')
-  fog.addColorStop(1,'#cbeaffcc')
-  c.fillStyle = fog
-  c.fillRect(0,0,1280,520)
+  c.beginPath()
+  c.moveTo(0,15)
+  c.lineTo(1280,15)
+  c.lineTo(1280,525)
+  c.quadraticCurveTo(640,431,0,525)
+  c.clip()
+  c.globalAlpha=clamp(s.iceMm.glass/9)
+  c.translate(640,295)
+  c.scale(1,.46)
+  const fog=c.createRadialGradient(0,0,255,0,0,705)
+  fog.addColorStop(0,'#e4fdff00')
+  fog.addColorStop(.55,'#b5eeff18')
+  fog.addColorStop(1,'#d1f3ffbc')
+  c.fillStyle=fog
+  c.fillRect(-640,-641,1280,1282)
+  c.setTransform(1,0,0,1,0,0)
   c.drawImage(frost,0,0)
   c.restore()
 }

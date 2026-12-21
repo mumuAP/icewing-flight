@@ -1,6 +1,7 @@
 import {box,button,text,stroke,brand,cyan,amber,red,muted,white} from '../cockpit/instruments.js'
 import {finding} from './landing-grade.js'
 import {plot} from './flight-recorder.js'
+import {comparison} from './black-box.js'
 
 export function debrief(s,best) {
   const c = s.contact
@@ -30,7 +31,7 @@ export function debrief(s,best) {
   })
   text('FLIGHT RECORDER     /     '+s.t.toFixed(1)+' SEC',54,408,13,cyan)
   plot(s,53,428,420,118)
-  text((s.choice || 'NO RESPONSE')+'    /    −'+s.penalty+' PTS',54,574,13,amber)
+  text(comparison(s),54,574,15,amber)
   text('FUEL '+c.fuel.toFixed(1)+' L   ·   STALL '+c.stall.toFixed(1)+' m/s',54,601,14,muted)
   button('replay','▶   REPLAY',53,631,139,42,true,cyan,15)
   button('restart','RETRY',203,631,122,42)

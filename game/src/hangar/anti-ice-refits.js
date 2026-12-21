@@ -13,7 +13,11 @@ export const kits = [
   ['Ice coating', 18, 'Slower accretion'],
   ['Brake claws', 21, 'Shorter ground roll'],
   ['Cargo pod', 40, 'Bonus freight +150 pts'],
-  ['Turbo kit', 26, '14% more thrust']
+  ['Turbo kit', 26, '14% more thrust'],
+  ['Heat recovery', 15, '25% less heater fuel'],
+  ['Crossfeed', 19, 'Halve asymmetric accretion'],
+  ['Relay antenna', 8, 'Extend beacon range to 185 m'],
+  ['Flap seals', 11, 'More lift with flaps down']
 ]
 
 export function dispatch(selection) {

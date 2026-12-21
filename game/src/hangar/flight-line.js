@@ -18,7 +18,7 @@ export function hangar(s,sel,bests) {
   text(sel.slots.length+' / 4  FITTED',328,227,12,amber,700,'right')
   kits.forEach(([name,kg],i)=>{
     const active = sel.slots.includes(i)
-    button('k'+i,(active?'✓  ':'')+name,43+i%2*145,250+Math.floor(i/2)*38,139,32,active,cyan,13)
+    button('k'+i,(active?'✓  ':'')+name,43+i%2*145,246+Math.floor(i/2)*30,139,26,active,cyan,12)
   })
   text(sel.tip || 'Select up to four kits. Click again to remove.',43,493,12,muted)
   stroke([43,514,328,514],'#2b4861')
@@ -37,14 +37,14 @@ export function hangar(s,sel,bests) {
 
   box(993,22,265,676)
   text('03    SORTIE BOARD',1013,55,13,cyan)
-  text('12',1236,55,17,white,700,'right',true)
+  text(routes.length,1236,55,17,white,700,'right',true)
   routes.forEach((job,i)=>{
-    const y = 83+i*40
+    const y = 76+i*27.5
     const selected = sel.route===i
-    button('r'+i,'',1011,y,229,35,selected)
-    text(two(i+1),1024,y+17,14,selected?'#0c4658':muted,700,'left',true)
-    text(job.name,1057,y+17,14,selected?'#061429':white)
-    text(bests[i]?'★':(job.start/1000).toFixed(1)+'k',1228,y+17,13,selected?'#0c4658':amber,600,'right',true)
+    button('r'+i,'',1011,y,229,24,selected)
+    text(two(i+1),1024,y+12,13,selected?'#0c4658':muted,700,'left',true)
+    text(job.name,1057,y+12,13,selected?'#061429':white)
+    text(bests[i]?'★':(job.start/1000).toFixed(1)+'k',1228,y+12,13,selected?'#0c4658':amber,600,'right',true)
   })
   text('04    WEATHER FRONT',1013,589,13,cyan)
   fronts.forEach((f,i)=>{

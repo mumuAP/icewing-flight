@@ -18,7 +18,7 @@ export function guidance(s) {
   const bank = d<90 ? 0 : -desired
   const speed = Math.max(29,s.stall*1.22) + clamp((d-120)/1080)*16
   const lift = s.massNow*9.81 / Math.max(200,s.qArea*Math.cos(s.roll))
-  const trim = (lift/(1-.006*(s.iceMm.left+s.iceMm.right))-.41-.23*s.flaps)/4.9
+  const trim = (lift/(1-.006*(s.iceMm.left+s.iceMm.right))-.41-(s.kit(15)?.27:.23)*s.flaps)/4.9
   const gamma = Math.atan2(vs-s.wind.y,Math.max(16,s.airspeed))
   const pitch = clamp(gamma+trim+.018*(vs-s.velocity.y),-.32,.32)
   if (s.autoPower) {

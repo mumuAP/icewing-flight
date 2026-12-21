@@ -4,7 +4,7 @@ import {clamp,rad} from '../math.js'
 export function section(ice,alpha,s) {
   const limit = (15 + (s.kit(7)?2:0) - .25*ice)*rad
   const slope = 4.9*(1-.012*ice)
-  const base = .41 + s.flaps*.23
+  const base = .41 + s.flaps*(s.kit(15)?.27:.23)
   const peak = (base + 4.9*limit)*(1-.012*ice)
   const separation = clamp((alpha-limit)/.16)
   const cl = clamp(base*(1-.012*ice) + alpha*slope,-.92,peak)
@@ -22,6 +22,7 @@ export function polar(s,alpha) {
   const maxLift = Math.min(port.peak,starboard.peak)
   s.stall = Math.sqrt(2*s.massNow*9.81/(s.rho*s.frame.area*maxLift))
   s.separated = Math.max(port.separation,starboard.separation)
+  s.firstWing = port.separation>=starboard.separation?'left':'right'
   s.wingDrop = (starboard.lift-port.lift)*2.9
   const lift = (port.lift + starboard.lift)*.5
   const drag = .043 + .059*lift*lift + .018*s.flaps + .0032*(ice.left+ice.right)

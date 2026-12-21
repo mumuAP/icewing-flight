@@ -25,7 +25,8 @@ let s,orbit=0,help=false,muted=false,view='chase',rate=1,playhead=0
 let previous=0,balance=0
 function park() {
   s = launch(selection)
-  s.pos.set(0,2.36,-78)
+  s.pos.set(-54,2.36,-86)
+  s.airspeed=0
   s.velocity.setScalar(0)
   s.throttle = 0
   page = 'hangar'
@@ -155,11 +156,7 @@ function frame(now) {
   }
   if (flying) {
     if (view==='cockpit') dashboard(state)
-    overlay(state,view==='cockpit',replay)
-    if (rate>1 && !replay) {
-      box(606,154,68,26)
-      text('× '+rate,640,167,14,amber,700,'center')
-    }
+    overlay(state,view==='cockpit',replay,rate)
   }
   if (help) manual(s)
   requestAnimationFrame(frame)

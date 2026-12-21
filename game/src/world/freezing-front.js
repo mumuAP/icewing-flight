@@ -59,6 +59,13 @@ export function frontLayer(scene) {
   const rainUpdate = rain(scene)
   const rng = dice(3414)
   const texture = cloudTexture()
+  const mist = new THREE.SpriteMaterial({map:texture,color:0xadebff,transparent:true,opacity:.13,depthWrite:false})
+  for(let i=0;i<79;i++){
+    const bank=new THREE.Sprite(mist)
+    bank.position.set((i%2?1:-1)*(260+175*rng()),14,i*87-1200)
+    bank.scale.set(390,92,1)
+    scene.add(bank)
+  }
   const vapor = new THREE.SpriteMaterial({
     map:texture,color:0xabbfd3,transparent:true,depthWrite:false
   })

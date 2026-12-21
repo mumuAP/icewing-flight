@@ -15,7 +15,7 @@ export function group(parent,x=0,y=0,z=0) {
 export function shape(parent,geo,color,x,y,z,w=1,h=1,d=1,lit=true) {
   const key = color+':'+lit
   if (!paints.has(key)) {
-    paints.set(key,lit?new THREE.MeshPhongMaterial({color,flatShading:true,shininess:16})
+    paints.set(key,lit?new THREE.MeshPhongMaterial({color,shininess:23})
       :new THREE.MeshBasicMaterial({color}))
   }
   const mesh = new THREE.Mesh(geo,paints.get(key))

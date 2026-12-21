@@ -39,16 +39,17 @@ export function sky(scene) {
           float v=h-base;
           float f=x-.48*v+.06*sin(x*7.+v);
           float folds=.37+.45*noise(vec2(f*90.,t))+.3*noise(vec2(f*360.,t));
-          float ribbon=smoothstep(-.026,.014,v)*exp(-max(0.,v)*12.);
-          vec3 hue=mix(vec3(.018,.91,.56),vec3(.63,.12,.94),smoothstep(.03,.13,v+.046*k));
-          c+=hue*folds*(ribbon+.22*exp(-abs(v)*9.));
+          float ribbon=smoothstep(-.012,.019,v)*exp(-max(0.,v)*15.);
+          vec3 hue=mix(vec3(.015,.94,.52),vec3(.03,.55,.95),smoothstep(.0,.11,v));
+          hue=mix(hue,vec3(.57,.14,.91),smoothstep(.024,.15,v+.053*k));
+          c+=hue*folds*(ribbon+.15*exp(-abs(v)*9.))*.79;
         }
         float moon=length(d-normalize(vec3(.36,.24,-1)));
         c+=vec3(.78,.95,1.)*(smoothstep(.023,.021,moon)+.35*exp(-moon*22.));
         vec2 cloud=d.xz/(.08+h)*1.6+t;
         float fog=noise(cloud)*.64+noise(cloud*4.)*.24+noise(cloud*18.)*.12;
         c=mix(c,vec3(.35,.48,.62)+fog*.24,storm*(.55+.45*fog));
-        gl_FragColor=vec4(c,1.);
+        gl_FragColor=vec4(c/(1.+.17*c),1.);
       }`
   })
   const dome = new THREE.Mesh(new THREE.SphereGeometry(7900,48,32),material)
